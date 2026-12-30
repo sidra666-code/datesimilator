@@ -33,6 +33,8 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            background: #000;
+            visibility: hidden;
         }
 
         /* Video bulunamadığında test ekranı */
@@ -382,6 +384,8 @@
         choicesOverlay.classList.remove('active');
 
         setTimeout(() => {
+            video.pause();
+            video.style.visibility = 'hidden';
             fallbackBg.style.display = 'none';
             video.style.display = 'block';
             video.src = scene.video;
@@ -396,6 +400,8 @@
     }
 
     function showFallback(scene) {
+        video.pause();
+        video.style.visibility = 'hidden';
         video.style.display = 'none';
         fallbackBg.style.display = 'flex';
         fallbackDesc.textContent = `"${scene.video}" dosyası aynı klasörde bulunamadı.`;
@@ -425,6 +431,10 @@
 
         choicesOverlay.classList.add('active');
     }
+
+    video.addEventListener('playing', () => {
+        video.style.visibility = 'visible';
+    });
 
     video.addEventListener('ended', () => {
         showChoices(scenes[currentSceneKey]);
