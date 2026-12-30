@@ -110,10 +110,16 @@
             cursor: pointer;
             font-size: 0.9rem;
             display: none;
+            transition: all 0.25s ease;
         }
 
-        .top-btn:hover {
+        .top-btn:hover:not(:disabled) {
             background: rgba(212, 163, 115, 0.25);
+        }
+
+        .top-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
         }
 
         /* Seçenekler Alanı */
@@ -140,12 +146,22 @@
             pointer-events: auto;
         }
 
+        #scene-message {
+            font-size: 1.25rem;
+            color: #f5ebe0;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+            letter-spacing: 0.5px;
+            display: none;
+        }
+
         .choices-grid {
             display: flex;
             flex-direction: column;
             gap: 14px;
             width: 100%;
-            max-width: 580px;
+            max-width: 620px;
         }
 
         .choice-btn {
@@ -159,6 +175,7 @@
             cursor: pointer;
             transition: all 0.25s ease;
             text-align: left;
+            line-height: 1.4;
         }
 
         .choice-btn:hover {
@@ -167,7 +184,7 @@
             transform: translateX(6px);
         }
 
-        /* Tek "Devam" butonu olduğunda ortalanmış şık görünüm */
+        /* Tek "Devam" / "İlerle" / "Tekrar Dene" butonu olduğunda ortalanmış şık görünüm */
         .choice-btn.continue-btn {
             text-align: center;
             letter-spacing: 2px;
@@ -203,11 +220,12 @@
     <div id="fade-overlay"></div>
 
     <div class="top-bar">
-        <button class="top-btn" id="restart-btn" onclick="loadScene('1')">↺ Başa Dön</button>
+        <button class="top-btn" id="prev-btn" onclick="goBack()">← Önceki</button>
         <button class="top-btn" id="mute-btn" onclick="toggleMute()">🔊 Ses Açık</button>
     </div>
 
     <div id="choices-overlay">
+        <div id="scene-message"></div>
         <div class="choices-grid" id="choices-container"></div>
     </div>
 
@@ -254,37 +272,84 @@
         },
         "d": {
             video: "d.mp4",
-            choices: []
+            choices: [
+                { text: "Devam →", nextScene: "g", isContinue: true }
+            ]
         },
         "e": {
             video: "e.mp4",
-            choices: []
+            choices: [
+                { text: "Devam →", nextScene: "g", isContinue: true }
+            ]
         },
         "f": {
             video: "f.mp4",
+            choices: [
+                { text: "Devam →", nextScene: "h", isContinue: true }
+            ]
+        },
+        "g": {
+            video: "g.mp4",
+            choices: [
+                { text: "A) Evet, oldu. Onu aldattım ve bu yüzden benden ayrıldı.", nextScene: "l" },
+                { text: "B) Evet, oldu ama doğru kişi değildi.", nextScene: "m" },
+                { text: "C) Açıkçası, bugüne kadar kaç kişiyle birlikte olduğumu saymadım.", nextScene: "o" }
+            ]
+        },
+        "h": {
+            video: "h.mp4",
+            message: "Elif masadan ayrıldı. Bir şeyler ters gitti...",
+            choices: [
+                { text: "↺ Tekrar Dene", nextScene: "2", isContinue: true }
+            ]
+        },
+        "l": {
+            video: "l.mp4",
+            choices: [
+                { text: "İlerle →", nextScene: "n", isContinue: true }
+            ]
+        },
+        "n": {
+            video: "n.mp4",
+            message: "Elif masadan ayrıldı. Bu cevap hiç hoşuna gitmedi...",
+            choices: [
+                { text: "↺ Tekrar Dene", nextScene: "g", isContinue: true }
+            ]
+        },
+        "m": {
+            video: "m.mp4",
             choices: []
+        },
+        "o": {
+            video: "o.mp4",
+            choices: [
+                { text: "İlerle →", nextScene: "n", isContinue: true }
+            ]
         }
     };
 
     const video = document.getElementById('scene-video');
     const startScreen = document.getElementById('start-screen');
     const choicesOverlay = document.getElementById('choices-overlay');
+    const sceneMessage = document.getElementById('scene-message');
     const choicesContainer = document.getElementById('choices-container');
     const fadeOverlay = document.getElementById('fade-overlay');
     const fallbackBg = document.getElementById('fallback-bg');
     const fallbackDesc = document.getElementById('fallback-desc');
-    const restartBtn = document.getElementById('restart-btn');
+    const prevBtn = document.getElementById('prev-btn');
     const muteBtn = document.getElementById('mute-btn');
 
     let currentSceneKey = "1";
+    let sceneHistory = [];
 
     function startGame() {
         startScreen.style.opacity = '0';
         setTimeout(() => {
             startScreen.style.display = 'none';
-            restartBtn.style.display = 'block';
+            prevBtn.style.display = 'block';
             muteBtn.style.display = 'block';
-            loadScene('1');
+            sceneHistory = [];
+            loadScene('1', false);
         }, 600);
     }
 
@@ -293,11 +358,26 @@
         muteBtn.textContent = video.muted ? "🔇 Ses Kapalı" : "🔊 Ses Açık";
     }
 
-    function loadScene(sceneKey) {
+    function goBack() {
+        if (sceneHistory.length === 0) return;
+        const previousKey = sceneHistory.pop();
+        loadScene(previousKey, false);
+    }
+
+    function updatePrevButton() {
+        prevBtn.disabled = sceneHistory.length === 0;
+    }
+
+    function loadScene(sceneKey, saveHistory = true) {
         const scene = scenes[sceneKey];
         if (!scene) return;
 
+        if (saveHistory && currentSceneKey !== sceneKey) {
+            sceneHistory.push(currentSceneKey);
+        }
+
         currentSceneKey = sceneKey;
+        updatePrevButton();
         fadeOverlay.style.opacity = '1';
         choicesOverlay.classList.remove('active');
 
@@ -324,6 +404,15 @@
 
     function showChoices(scene) {
         choicesContainer.innerHTML = "";
+
+        if (scene.message) {
+            sceneMessage.textContent = scene.message;
+            sceneMessage.style.display = 'block';
+        } else {
+            sceneMessage.textContent = "";
+            sceneMessage.style.display = 'none';
+        }
+
         if (!scene.choices || scene.choices.length === 0) return;
 
         scene.choices.forEach(choice => {
