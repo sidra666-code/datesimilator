@@ -167,6 +167,18 @@
             transform: translateX(6px);
         }
 
+        /* Tek "Devam" butonu olduğunda ortalanmış şık görünüm */
+        .choice-btn.continue-btn {
+            text-align: center;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-width: 1.5px;
+        }
+
+        .choice-btn.continue-btn:hover {
+            transform: translateY(-3px);
+        }
+
         /* Kararma Geçişi */
         #fade-overlay {
             position: absolute;
@@ -216,14 +228,40 @@
         },
         "a": {
             video: "a.mp4",
-            choices: []
+            choices: [
+                { text: "Devam →", nextScene: "2", isContinue: true }
+            ]
         },
         "b": {
             video: "b.mp4",
-            choices: []
+            choices: [
+                { text: "Devam →", nextScene: "2", isContinue: true }
+            ]
         },
         "c": {
             video: "c.mp4",
+            choices: [
+                { text: "Devam →", nextScene: "2", isContinue: true }
+            ]
+        },
+        "2": {
+            video: "2.mp4",
+            choices: [
+                { text: "A) Ben de biraz heyecanlıyım.", nextScene: "d" },
+                { text: "B) Rahat ol, güzel vakit geçireceğiz.", nextScene: "e" },
+                { text: "C) Ben hiç heyecanlı değilim.", nextScene: "f" }
+            ]
+        },
+        "d": {
+            video: "d.mp4",
+            choices: []
+        },
+        "e": {
+            video: "e.mp4",
+            choices: []
+        },
+        "f": {
+            video: "f.mp4",
             choices: []
         }
     };
@@ -290,7 +328,7 @@
 
         scene.choices.forEach(choice => {
             const btn = document.createElement('button');
-            btn.className = 'choice-btn';
+            btn.className = 'choice-btn' + (choice.isContinue ? ' continue-btn' : '');
             btn.textContent = choice.text;
             btn.onclick = () => loadScene(choice.nextScene);
             choicesContainer.appendChild(btn);
