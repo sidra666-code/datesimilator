@@ -320,13 +320,93 @@
         },
         "m": {
             video: "m.mp4",
-            choices: []
+            choices: [
+                { text: "İlerle →", nextScene: "p", isContinue: true }
+            ]
         },
         "o": {
             video: "o.mp4",
             choices: [
                 { text: "İlerle →", nextScene: "n", isContinue: true }
             ]
+        },
+        "p": {
+            video: "p.mp4",
+            choices: [
+                { text: "A) İlk buluşma benden olsun.", nextScene: "r" },
+                { text: "B) Hesabı paylaşabiliriz.", nextScene: "s" },
+                { text: "C) Kim davet ettiyse o ödemeli.", nextScene: "t" }
+            ]
+        },
+        "r": {
+            video: "r.mp4",
+            choices: [
+                { text: "İlerle →", nextScene: "u", isContinue: true }
+            ]
+        },
+        "u": {
+            video: "u.mp4",
+            message: "Elif masadan ayrıldı. Bu cevap pek hoşuna gitmedi...",
+            choices: [
+                { text: "↺ Tekrar Dene", nextScene: "p", isContinue: true }
+            ]
+        },
+        "s": {
+            video: "s.mp4",
+            choices: [
+                { text: "İlerle →", nextScene: "v", isContinue: true }
+            ]
+        },
+        "v": {
+            video: "v.mp4",
+            message: "Elif masadan ayrıldı. Bu cevap pek hoşuna gitmedi...",
+            choices: [
+                { text: "↺ Tekrar Dene", nextScene: "p", isContinue: true }
+            ]
+        },
+        "t": {
+            video: "t.mp4",
+            choices: [
+                { text: "İlerle →", nextScene: "y", isContinue: true }
+            ]
+        },
+        "y": {
+            video: "y.mp4",
+            choices: [
+                { text: "İlerle →", nextScene: "z", isContinue: true }
+            ]
+        },
+        "z": {
+            video: "z.mp4",
+            choices: [
+                { text: "İlerle →", nextScene: "3", isContinue: true }
+            ]
+        },
+        "3": {
+            video: "3.mp4",
+            choices: [
+                { text: "A) DÜNYADA", nextScene: "4" },
+                { text: "B) Önce kariyerimi kurmak istiyorum.", nextScene: "5" },
+                { text: "C) Açıkçası henüz bir planım yok.", nextScene: "6" }
+            ]
+        },
+        "4": {
+            video: "4.mp4",
+            message: "Elif masadan ayrıldı. Bu cevap pek hoşuna gitmedi...",
+            choices: [
+                { text: "↺ Tekrar Dene", nextScene: "3", isContinue: true }
+            ]
+        },
+        "5": {
+            video: "5.mp4",
+            message: "Elif masadan ayrıldı. Bu cevap pek hoşuna gitmedi...",
+            choices: [
+                { text: "↺ Tekrar Dene", nextScene: "3", isContinue: true }
+            ]
+        },
+        "6": {
+            video: "6.mp4",
+            choices: []
         }
     };
 
